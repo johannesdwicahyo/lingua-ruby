@@ -11,24 +11,24 @@
 ## v0.1.1 — Bug Fixes & Accuracy
 
 ### Fix
-- [ ] **Indonesian vs Sundanese confusion** — Short Indonesian sentences misdetect as Sundanese; improve profiles with larger training corpus (minimum 10KB per language)
-- [ ] **Malay vs Indonesian confusion** — Very closely related; add differentiating bi-grams (e.g., "ny" patterns, "daripada" vs "dari")
-- [ ] **Confidence scores not normalized** — Distance-based confidence doesn't sum to 1.0; implement proper normalization
-- [ ] **Empty text handling inconsistency** — `detect("")` returns nil, `detect_all("")` returns []; standardize to return nil/[] consistently
-- [ ] **Configuration validation** — `min_confidence` should be clamped to 0.0..1.0, `ngram_range` should validate start <= end
+- [x] **Indonesian vs Sundanese confusion** — Short Indonesian sentences misdetect as Sundanese; improve profiles with larger training corpus (minimum 10KB per language)
+- [x] **Malay vs Indonesian confusion** — Very closely related; add differentiating bi-grams (e.g., "ny" patterns, "daripada" vs "dari")
+- [x] **Confidence scores not normalized** — Distance-based confidence doesn't sum to 1.0; implement proper normalization
+- [x] **Empty text handling inconsistency** — `detect("")` returns nil, `detect_all("")` returns []; standardize to return nil/[] consistently
+- [x] **Configuration validation** — `min_confidence` should be clamped to 0.0..1.0, `ngram_range` should validate start <= end
 
 ### Add
-- [ ] **Short text mode** — Enhanced detection for texts < 20 characters using character frequency + script detection fallback
-- [ ] **Script detection** — Detect writing system first (Latin, Cyrillic, Arabic, CJK, Hangul, Devanagari, Thai) to narrow candidates
-- [ ] **Batch detection** — `LinguaRuby.detect_batch(texts)` for processing arrays efficiently (share profile loading)
+- [x] **Short text mode** — Enhanced detection for texts < 20 characters using character frequency + script detection fallback
+- [x] **Script detection** — Detect writing system first (Latin, Cyrillic, Arabic, CJK, Hangul, Devanagari, Thai) to narrow candidates
+- [x] **Batch detection** — `LinguaRuby.detect_batch(texts)` for processing arrays efficiently (share profile loading)
 
 ### Test
-- [ ] Accuracy benchmark: 100 sentences per language, target >90% for each
-- [ ] Short text detection (5-15 characters)
-- [ ] Mixed-script text (e.g., "Hello 世界")
-- [ ] Numbers-only, punctuation-only, emoji-only inputs
-- [ ] Profile loading error scenarios (missing file, corrupt JSON)
-- [ ] Thread safety of default detector singleton
+- [x] Accuracy benchmark: 100 sentences per language, target >90% for each
+- [x] Short text detection (5-15 characters)
+- [x] Mixed-script text (e.g., "Hello 世界")
+- [x] Numbers-only, punctuation-only, emoji-only inputs
+- [x] Profile loading error scenarios (missing file, corrupt JSON)
+- [x] Thread safety of default detector singleton
 
 ---
 
