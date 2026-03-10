@@ -1,11 +1,11 @@
-# lingua-ruby
+# langdetect-ruby
 
 Pure Ruby language detection using character n-gram frequency profiles.
 
 ## Installation
 
 ```ruby
-gem "lingua-ruby", "~> 0.1"
+gem "langdetect-ruby", "~> 0.1"
 ```
 
 ## Usage

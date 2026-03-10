@@ -3,7 +3,7 @@
 require_relative "lib/lingua_ruby/version"
 
 Gem::Specification.new do |spec|
-  spec.name = "lingua-ruby"
+  spec.name = "langdetect-ruby"
   spec.version = LinguaRuby::VERSION
   spec.authors = ["Johannes Dwi Cahyo"]
   spec.email = ["johannes@example.com"]
@@ -24,7 +24,7 @@ Gem::Specification.new do |spec|
     "LICENSE",
     "CHANGELOG.md",
     "Rakefile",
-    "lingua-ruby.gemspec"
+    "langdetect-ruby.gemspec"
   ]
   spec.require_paths = ["lib"]
 
