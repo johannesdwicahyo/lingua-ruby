@@ -48,7 +48,8 @@ module LinguaRuby
       @min_confidence = min_confidence || config.min_confidence
       @ngram_range = ngram_range || config.ngram_range
       @max_profile_size = max_profile_size || config.max_profile_size
-      @loader = ProfileLoader.new
+      @use_sigmoid = config.use_sigmoid_calibration
+      @loader = ProfileLoader.new(custom_profiles_dir: config.custom_profiles_dir)
       @profiles = @loader.load_all(languages: @languages)
     end
 
@@ -56,6 +57,36 @@ module LinguaRuby
       validate_text!(text)
       results = detect_all(text)
       results.first
+    end
+
+    # Detect language segments within mixed-language text
+    def detect_segments(text, min_segment_length: 20)
+      validate_text!(text)
+      return [] if text.nil? || text.strip.empty?
+
+      sentences = text.split(/(?<=[.!?。！？])\s+/)
+      segments = []
+      current_lang = nil
+      current_text = ""
+
+      sentences.each do |sentence|
+        next if sentence.strip.empty?
+        result = detect(sentence)
+        lang = result&.language
+
+        if lang == current_lang || current_text.length < min_segment_length
+          current_text += " " unless current_text.empty?
+          current_text += sentence
+          current_lang ||= lang
+        else
+          segments << { language: current_lang, text: current_text, confidence: detect(current_text)&.confidence } unless current_text.empty?
+          current_lang = lang
+          current_text = sentence
+        end
+      end
+
+      segments << { language: current_lang, text: current_text, confidence: detect(current_text)&.confidence } unless current_text.empty?
+      segments
     end
 
     def detect_all(text)
@@ -98,6 +129,11 @@ module LinguaRuby
         # Map [min_distance, max_distance] → [1.0, 0.0]
         confidence = 1.0 - ((dist - min_distance) / (max_distance - min_distance))
 
+        # Apply sigmoid calibration if enabled
+        if @use_sigmoid
+          confidence = sigmoid_calibrate(confidence)
+        end
+
         # For short texts, reduce confidence to reflect unreliability
         if short_text
           confidence *= 0.7
@@ -108,6 +144,22 @@ module LinguaRuby
 
       results.sort
              .select { |r| r.confidence >= @min_confidence }
+    end
+
+    # Score profile quality (0.0–1.0) based on n-gram diversity and coverage
+    def self.profile_quality(profile)
+      return 0.0 unless profile.is_a?(Profile)
+      ngram_count = profile.ngrams.size
+      return 0.0 if ngram_count == 0
+
+      # Measure n-gram order diversity
+      orders = profile.ngrams.keys.map(&:length).uniq.sort
+      order_diversity = orders.size / 5.0  # max 5 orders
+
+      # Size score (more ngrams = better, up to 300)
+      size_score = [ngram_count / 300.0, 1.0].min
+
+      ((order_diversity + size_score) / 2.0).round(4)
     end
 
     private
@@ -209,6 +261,12 @@ module LinguaRuby
 
     def script_result(lang, confidence: 0.99)
       [Result.new(language: lang, confidence: confidence)]
+    end
+
+    # Sigmoid calibration: maps linear [0,1] to sigmoid-shaped [0,1]
+    # Steeper around the middle, compresses extremes
+    def sigmoid_calibrate(x, k: 10.0)
+      1.0 / (1.0 + Math.exp(-k * (x - 0.5)))
     end
   end
 end

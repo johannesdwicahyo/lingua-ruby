@@ -6,8 +6,9 @@ module LinguaRuby
   class ProfileLoader
     PROFILES_DIR = File.join(__dir__, "profiles")
 
-    def initialize
+    def initialize(custom_profiles_dir: nil)
       @cache = {}
+      @custom_dir = custom_profiles_dir
     end
 
     def load(language)
@@ -21,16 +22,35 @@ module LinguaRuby
     end
 
     def available_languages
-      Dir.glob(File.join(PROFILES_DIR, "*.json")).map do |f|
-        File.basename(f, ".json").to_sym
-      end.sort
+      dirs = [PROFILES_DIR]
+      dirs << @custom_dir if @custom_dir
+      dirs.flat_map do |dir|
+        Dir.glob(File.join(dir, "*.json")).map { |f| File.basename(f, ".json").to_sym }
+      end.uniq.sort
+    end
+
+    # Load a custom profile from a hash or file
+    def load_custom(language, ngrams: nil, path: nil)
+      if path
+        data = JSON.parse(File.read(path))
+        @cache[language.to_sym] = Profile.new(language: language, ngrams: data)
+      elsif ngrams
+        @cache[language.to_sym] = Profile.new(language: language, ngrams: ngrams)
+      else
+        raise ArgumentError, "Either ngrams: or path: must be provided"
+      end
     end
 
     private
 
     def load_from_file(language)
-      path = File.join(PROFILES_DIR, "#{language}.json")
-      raise Error, "No profile found for language: #{language}" unless File.exist?(path)
+      # Check custom dir first, then built-in
+      paths = []
+      paths << File.join(@custom_dir, "#{language}.json") if @custom_dir
+      paths << File.join(PROFILES_DIR, "#{language}.json")
+
+      path = paths.find { |p| File.exist?(p) }
+      raise Error, "No profile found for language: #{language}" unless path
 
       data = JSON.parse(File.read(path))
       Profile.new(language: language, ngrams: data)

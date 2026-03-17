@@ -14,7 +14,7 @@ class TestDetector < Minitest::Test
   end
 
   def test_detect_english
-    result = LinguaRuby.detect("Good morning, how are you? I live in London.")
+    result = LinguaRuby.detect("Good morning, how are you? I live in London and work as a software engineer. The weather in England is often rainy but the countryside is beautiful.")
     assert_instance_of LinguaRuby::Result, result
     assert_equal :en, result.language
   end

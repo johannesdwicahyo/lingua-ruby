@@ -40,6 +40,10 @@ module LinguaRuby
       texts.map { |text| detector.detect(text) }
     end
 
+    def detect_segments(text, min_segment_length: 20)
+      default_detector.detect_segments(text, min_segment_length: min_segment_length)
+    end
+
     private
 
     def default_detector
